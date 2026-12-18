@@ -115,3 +115,27 @@ def test_bad_params_return_422(params):
 def test_input_longer_than_30_s_is_rejected():
     r = _post("dft", _wav(np.zeros(31 * 8000), 8000))
     assert r.status_code in (413, 422)
+
+
+def _spec(model):
+    return next(
+        m for m in client.get("/api/models").json() if m["id"] == model
+    )
+
+
+@pytest.mark.parametrize("model", MODEL_IDS)
+def test_every_model_runs_with_its_own_defaults(model):
+    defaults = {p["name"]: p["default"] for p in _spec(model)["params"]}
+    r = _post(model, _wav(_harmonic()), defaults)
+    assert r.status_code == 200, r.text
+
+
+def test_stochastic_hides_window_params():
+    names = {p["name"] for p in _spec("stochastic")["params"]}
+    assert {"window", "M", "t"}.isdisjoint(names)
+
+
+def test_stochastic_rejects_fft_much_larger_than_hop():
+    r = _post("stochastic", _wav(_harmonic(0.5)), {"N": 2048, "H": 256})
+    assert r.status_code == 422
+    assert "at most 4 times" in r.json()["detail"]

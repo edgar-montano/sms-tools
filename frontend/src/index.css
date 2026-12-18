@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-sans-condensed/500.css";
+@import "@fontsource/ibm-plex-sans-condensed/600.css";
+
+@theme {
+  --font-display: "IBM Plex Sans Condensed", ui-sans-serif, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-bench: #0c0e0d;
+  --color-panel: #141816;
+  --color-well: #0a0c0b;
+  --color-line: #2a342e;
+  --color-edge: #66766c;
+  --color-ink: #dde4de;
+  --color-dim: #94a39a;
+  --color-amber: #f2b632;
+  --color-amber-ink: #17120a;
+  --color-teal: #4fd8b8;
+  --color-danger: #ff8f84;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bench);
+  background-image:
+    linear-gradient(rgb(42 52 46 / 0.45) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(42 52 46 / 0.45) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-attachment: fixed;
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color-scheme: dark;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
+input[type="range"] {
+  accent-color: var(--color-amber);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

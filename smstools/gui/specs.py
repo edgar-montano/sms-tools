@@ -54,6 +54,10 @@ COMMON = [
     _param("H", "Hop size (H)", "int", 256, 1, 8192, 1),
     _param("t", "Threshold (dB)", "float", -80, -120, 0, 1),
 ]
+STOCHASTIC_COMMON = [
+    _param("N", "FFT size (N)", "int", 512, 4, 32768, 1),
+    _param("H", "Hop size (H)", "int", 256, 1, 8192, 1),
+]
 SINE = [
     _param("maxnSines", "Max sines", "int", 100, 1, 500, 1),
     _param("minSineDur", "Min sine duration (s)", "float", 0.01, 0, 2, 0.01),
@@ -245,6 +249,7 @@ MODELS: dict[str, dict[str, Any]] = {
     },
     "stochastic": {
         "label": "Stochastic",
+        "common": STOCHASTIC_COMMON,
         "extra": STOCHASTIC,
         "run": _run_stochastic,
     },
@@ -268,7 +273,8 @@ MODELS: dict[str, dict[str, Any]] = {
 
 
 def model_params(model_id: str) -> list[dict]:
-    return COMMON + MODELS[model_id]["extra"]
+    model = MODELS[model_id]
+    return model.get("common", COMMON) + model["extra"]
 
 
 def list_models() -> list[dict]:
@@ -301,6 +307,13 @@ def resolve_params(model_id: str, raw: Any) -> dict:
         out[name] = value
     if not UF.isPower2(out["N"]):
         raise ValueError(f"FFT size (N={out['N']}) is not a power of 2")
+    if "M" not in out:
+        out.update(window="hamming", M=out["N"] - 1)
+    if model_id == "stochastic" and out["N"] > 4 * out["H"]:
+        raise ValueError(
+            f"FFT size (N={out['N']}) must be at most 4 times "
+            f"the hop size (H={out['H']}) for the stochastic model"
+        )
     if out["M"] > out["N"]:
         raise ValueError(
             f"Window size (M={out['M']}) is bigger than FFT size "
