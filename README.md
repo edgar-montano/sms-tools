@@ -70,6 +70,42 @@ You can verify which backend is active at runtime:
     print("Backend module:", getattr(UF.UF_C, "__file__", None))
     PY
 
+Web GUI
+-------
+
+A browser front end for the analysis models: load a WAV file, pick a model,
+tune its parameters, then view the waveform, the spectrogram with partial
+tracks and f0 overlaid, and listen to or download the resynthesized output.
+
+![sms-tools web GUI showing a harmonic analysis](docs/images/gui.png)
+
+It has two parts: a FastAPI backend (`smstools/gui/`) that runs the models,
+and a React + Vite frontend (`frontend/`). Input files are limited to 30
+seconds; stereo files are mixed down to mono.
+
+Requirements: Python 3.9+, Node.js 20.19+ (or 22.12+) and [pnpm](https://pnpm.io).
+
+1. Install the package with the GUI extras and start the backend on port 8000:
+
+        pip install -e .[gui]
+        python -m uvicorn smstools.gui.api:app --port 8000
+
+2. In a second terminal, install the frontend and start the dev server:
+
+        cd frontend
+        pnpm install
+        pnpm dev
+
+3. Open http://localhost:5173. The dev server proxies `/api` requests to the
+   backend on port 8000.
+
+To check the frontend, run `pnpm test`, `pnpm lint` and
+`pnpm exec tsc -p tsconfig.app.json --noEmit` in `frontend/`. The backend
+tests are in `tests/test_gui_api.py` and need the `test` and `gui` extras:
+
+    pip install -e .[test,gui]
+    pytest tests/test_gui_api.py
+
 Testing
 -------
 
